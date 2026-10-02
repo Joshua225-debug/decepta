@@ -1,0 +1,22 @@
+from pydantic import BaseModel, Field
+
+
+class AnalyzeRequest(BaseModel):
+    # max_length stops someone sending a 10 MB "URL" to our server
+    url: str = Field(min_length=1, max_length=2048)
+
+
+class Finding(BaseModel):
+    points: int
+    title: str              # plain language, shown to everyday users
+    why_it_matters: str     # shown under "Why did Decepta say this?"
+    technical_detail: str   # shown in the expandable technical section
+
+
+class AnalyzeResponse(BaseModel):
+    url: str
+    risk_score: int
+    risk_level: str
+    summary: str
+    findings: list[Finding]
+    recommended_action: str

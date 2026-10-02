@@ -1,11 +1,9 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException
+
+from backend.app.analyzers.url_analyzer import analyze_url
+from backend.app.schemas.analysis import AnalyzeRequest, AnalyzeResponse
 
 app = FastAPI(title="Decepta")
-
-
-class AnalyzeRequest(BaseModel):
-    url: str
 
 
 @app.get("/")
@@ -13,6 +11,9 @@ def root():
     return {"name": "Decepta", "tagline": "See Through Deception."}
 
 
-@app.post("/analyze")
+@app.post("/analyze", response_model=AnalyzeResponse)
 def analyze(request: AnalyzeRequest):
-    return {"received": request.url, "status": "not analyzed yet"}
+    try:
+        return analyze_url(request.url)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
