@@ -1,0 +1,95 @@
+import re
+
+from backend.app.schemas.analysis import Finding
+
+URGENCY = [
+    r"\burgent(ly)?\b", r"\bimmediately\b", r"\bwithin \d+ (hours?|minutes?)\b",
+    r"\bact now\b", r"\blast chance\b", r"\bexpires? (today|soon|tonight)\b",
+    r"\bfinal (notice|warning)\b",
+]
+CREDENTIAL_REQUESTS = [
+    r"\b(send|share|provide|give|enter|confirm|verify|reply with)\b[^.\n]{0,40}\b(otp|pin|password|cvv|bvn|card (number|details)|token)\b",
+    r"\b(otp|pin|password|cvv|bvn)\b[^.\n]{0,20}\b(is required|needed|to continue)\b",
+]
+ACCOUNT_THREATS = [
+    r"\b(account|card|sim|line)\b[^.\n]{0,40}\b(will be|has been|is)\b[^.\n]{0,15}\b(blocked|suspended|closed|deactivated|restricted|locked)\b",
+    r"\bunauthori[sz]ed (login|access|transaction)\b",
+]
+FAKE_REWARDS = [
+    r"\byou('ve| have)? (won|been selected)\b", r"\bcongratulations\b[^.\n]{0,60}\b(prize|winner|won|reward|gift)\b",
+    r"\bclaim your (prize|reward|gift|funds?)\b", r"\bfree (data|airtime|money|gift)\b",
+]
+MONEY_REQUESTS = [
+    r"\b(send|transfer|pay|deposit)\b[^.\n]{0,30}\b(fee|registration|processing|clearance|activation)\b",
+    r"\b(registration|processing|clearance|activation) fee\b",
+    r"\b(gift cards?|bitcoin|crypto(currency)?)\b[^.\n]{0,30}\b(pay|send|buy)\b",
+]
+JOB_INVEST = [
+    r"\b(guaranteed|assured) (returns?|profit|income|job)\b",
+    r"\bdouble your (money|investment)\b", r"\bwork from home\b[^.\n]{0,60}\b(earn|₦|\$|daily|weekly)\b",
+    r"\binvest\b[^.\n]{0,40}\b(daily|weekly) (returns?|profit)\b",
+]
+
+# If one of these appears just before a match, the message is warning
+# the reader rather than asking them to do something.
+NEGATIONS = re.compile(
+    r"\b(do not|don't|dont|never|should not|shouldn't|must not|will never)\b[^.\n]{0,30}$",
+    re.IGNORECASE,
+)
+
+
+def _matches(patterns: list[str], text: str) -> list[str]:
+    found = []
+    for pattern in patterns:
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            before = text[: match.start()][-40:]
+            if NEGATIONS.search(before):
+                continue  # "Do not share your OTP" is a warning, not a request
+            found.append(match.group(0).strip())
+            break  # one finding per pattern is enough
+    return found
+
+
+def _build(patterns, text, points, title, why):
+    hits = _matches(patterns, text)
+    if hits:
+        return Finding(
+            points=points, title=title, why_it_matters=why,
+            technical_detail="Matched phrases: " + "; ".join(hits[:3]),
+        )
+
+
+def check_urgency(text):
+    return _build(URGENCY, text, 10, "The message pressures you to act quickly",
+                  "Scammers create urgency so you act before thinking. Genuine organizations rarely demand instant action.")
+
+
+def check_credentials(text):
+    return _build(CREDENTIAL_REQUESTS, text, 35, "The message asks for sensitive information",
+                  "Real banks and services never ask you to send your password, PIN, OTP or card details by message.")
+
+
+def check_account_threat(text):
+    return _build(ACCOUNT_THREATS, text, 20, "The message threatens to block or suspend something",
+                  "Fear of losing access is a common way to push people into clicking. Check through the official app or website instead.")
+
+
+def check_fake_reward(text):
+    return _build(FAKE_REWARDS, text, 25, "The message promises a prize or reward",
+                  "Unexpected prizes and giveaways are a very common scam hook.")
+
+
+def check_money_request(text):
+    return _build(MONEY_REQUESTS, text, 30, "The message asks you to pay a fee or send money",
+                  "Being asked to pay upfront to receive a job, prize or loan is a classic scam pattern.")
+
+
+def check_job_invest(text):
+    return _build(JOB_INVEST, text, 20, "The message promises unrealistic earnings or returns",
+                  "Guaranteed profits and easy income offers are commonly used in job and investment scams.")
+
+
+MESSAGE_RULES = [
+    check_urgency, check_credentials, check_account_threat,
+    check_fake_reward, check_money_request, check_job_invest,
+]

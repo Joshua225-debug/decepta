@@ -20,3 +20,6 @@ class AnalyzeResponse(BaseModel):
     summary: str
     findings: list[Finding]
     recommended_action: str
+
+class MessageRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=5000)    
