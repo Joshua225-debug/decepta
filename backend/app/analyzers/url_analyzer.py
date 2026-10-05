@@ -15,7 +15,7 @@ LEVELS = [
      "Some things look unusual.",
      "Take a moment to double-check before continuing."),
     (0, "Low risk",
-     "We didn't detect obvious warning signs in the address itself.",
+     "We didn't detect obvious warning signs.",
      "This is not a guarantee of safety. Stay alert, especially if you are asked for personal information."),
 ]
 

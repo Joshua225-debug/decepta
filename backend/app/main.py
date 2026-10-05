@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.analyzers.message_analyzer import analyze_message
 from backend.app.analyzers.url_analyzer import analyze_url
@@ -9,6 +10,14 @@ from backend.app.schemas.analysis import (
 )
 
 app = FastAPI(title="Decepta")
+
+# Only our own frontend may call this API from a browser.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5500", "http://localhost:5500"],
+    allow_methods=["POST", "GET"],
+    allow_headers=["Content-Type"],
+)
 
 
 @app.get("/")

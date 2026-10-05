@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Decepta: See Through Deception</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1 class="logo">DECEPTA</h1>
+        <p class="tagline">See Through Deception.</p>
+      </header>
+
+      <section class="card">
+        <h2>Not sure if it's real?</h2>
+        <p class="muted">Paste a link or a message. Decepta will check it.</p>
+        <textarea
+          id="input"
+          rows="5"
+          maxlength="5000"
+          placeholder="Paste a link or message here..."
+        ></textarea>
+        <button id="check-btn">Check it</button>
+        <p id="error" class="error" hidden></p>
+      </section>
+
+      <section id="result" class="card" hidden></section>
+
+      <footer class="muted small">
+        Decepta gives an assessment, not a guarantee. It checks the text you
+        paste; it does not open links.
+      </footer>
+    </main>
+    <script src="js/app.js"></script>
+  </body>
+</html>

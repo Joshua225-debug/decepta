@@ -1,0 +1,151 @@
+:root {
+  --bg: #080d18;
+  --card: #101827;
+  --cyan: #00d9ff;
+  --indigo: #6366f1;
+  --gold: #f5b942;
+  --white: #f8fafc;
+  --muted: #94a3b8;
+  --safe: #22c55e;
+  --caution: #f59e0b;
+  --high: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.logo {
+  margin: 0;
+  letter-spacing: 6px;
+  color: var(--gold);
+}
+.tagline {
+  margin: 4px 0 0;
+  color: var(--cyan);
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 0.85rem;
+  text-align: center;
+  margin-top: 24px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card h2 {
+  margin-top: 0;
+}
+
+textarea {
+  width: 100%;
+  background: var(--bg);
+  color: var(--white);
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  resize: vertical;
+}
+textarea:focus {
+  outline: 2px solid var(--cyan);
+}
+
+button {
+  margin-top: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cyan);
+  color: var(--bg);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.error {
+  color: var(--high);
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--bg);
+}
+.badge.low {
+  background: var(--safe);
+}
+.badge.caution {
+  background: var(--caution);
+}
+.badge.suspicious {
+  background: #f97316;
+}
+.badge.high {
+  background: var(--high);
+}
+
+.result-summary {
+  font-size: 1.1rem;
+  margin: 12px 0;
+}
+.finding {
+  padding: 10px 0;
+  border-top: 1px solid #1e293b;
+}
+.finding strong {
+  display: block;
+}
+.action {
+  background: var(--bg);
+  border-left: 4px solid var(--gold);
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+details {
+  margin-top: 16px;
+  color: var(--muted);
+}
+summary {
+  cursor: pointer;
+  color: var(--indigo);
+}
+code {
+  word-break: break-all;
+  font-size: 0.85rem;
+}
