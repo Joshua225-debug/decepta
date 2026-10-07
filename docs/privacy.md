@@ -8,6 +8,7 @@ This describes what Decepta does **today**.
 - Decepta does **not** store submitted links or messages. There is no database yet.
 - Decepta does **not** send your text to any third-party service.
 - Decepta does **not** open the links you submit.
+- To prevent abuse, the server temporarily counts requests per IP address in memory. This is not written to disk and is cleared when the server restarts.
 
 ## What is not yet protected
 

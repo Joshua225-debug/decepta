@@ -93,6 +93,11 @@ async function check() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    if (response.status === 429) {
+      throw new Error(
+        "You're checking too fast. Please wait a minute and try again.",
+      );
+    }
     if (!response.ok) {
       const err = await response.json().catch(() => ({}));
       throw new Error(

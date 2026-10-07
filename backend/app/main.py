@@ -1,5 +1,9 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 from backend.app.analyzers.message_analyzer import analyze_message
 from backend.app.analyzers.url_analyzer import analyze_url
@@ -11,7 +15,36 @@ from backend.app.schemas.analysis import (
 
 app = FastAPI(title="Decepta")
 
-# Only our own frontend may call this API from a browser.
+# Rate limiting: max 20 checks per minute per IP address, per endpoint
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Reject oversized requests before doing any work on them
+MAX_BODY_BYTES = 40_000
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
+        return JSONResponse({"detail": "Request too large."}, status_code=413)
+    return await call_next(request)
+
+
+# Security headers on every response
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# CORS is added last so it wraps everything, which lets the browser
+# read our error responses (413, 429).
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5500", "http://localhost:5500"],
@@ -25,17 +58,21 @@ def root():
     return {"name": "Decepta", "tagline": "See Through Deception."}
 
 
+# slowapi needs the first parameter to be named `request`,
+# so the request body is called `payload`.
 @app.post("/analyze", response_model=AnalyzeResponse)
-def analyze(request: AnalyzeRequest):
+@limiter.limit("20/minute")
+def analyze(request: Request, payload: AnalyzeRequest):
     try:
-        return analyze_url(request.url)
+        return analyze_url(payload.url)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
 
 @app.post("/analyze-message", response_model=AnalyzeResponse)
-def analyze_message_route(request: MessageRequest):
+@limiter.limit("20/minute")
+def analyze_message_route(request: Request, payload: MessageRequest):
     try:
-        return analyze_message(request.text)
+        return analyze_message(payload.text)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
