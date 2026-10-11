@@ -1,4 +1,14 @@
-const API = "http://127.0.0.1:8000";
+// Use the local backend when the page is opened from this computer,
+// and the live Render backend everywhere else (Firebase, your phone, etc.).
+const IS_LOCAL =
+  location.hostname === "127.0.0.1" || location.hostname === "localhost";
+const API = IS_LOCAL
+  ? "http://127.0.0.1:8000"
+  : "https://decepta-api.onrender.com";
+
+// If the server hasn't answered after this many milliseconds, tell the
+// user it is probably waking up (Render's free tier sleeps when idle).
+const WAKE_MESSAGE_DELAY_MS = 4000;
 
 const input = document.getElementById("input");
 const button = document.getElementById("check-btn");
@@ -28,6 +38,11 @@ function el(tag, className, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+
+// A small status line for the "waking up" message, placed above the error box.
+const statusBox = el("p", "muted");
+statusBox.hidden = true;
+errorBox.before(statusBox);
 
 function renderResult(data) {
   resultBox.replaceChildren();
@@ -75,6 +90,7 @@ function renderResult(data) {
 async function check() {
   const text = input.value.trim();
   errorBox.hidden = true;
+  statusBox.hidden = true;
   if (!text) {
     errorBox.textContent = "Please paste something to check.";
     errorBox.hidden = false;
@@ -87,6 +103,14 @@ async function check() {
 
   button.disabled = true;
   button.textContent = "Checking...";
+
+  // If the request is slow, explain why instead of leaving the user guessing.
+  const wakeTimer = setTimeout(() => {
+    statusBox.textContent =
+      "Waking up the server. This can take up to a minute the first time. Please wait...";
+    statusBox.hidden = false;
+  }, WAKE_MESSAGE_DELAY_MS);
+
   try {
     const response = await fetch(API + endpoint, {
       method: "POST",
@@ -109,10 +133,12 @@ async function check() {
     renderResult(await response.json());
   } catch (e) {
     errorBox.textContent = e.message.includes("fetch")
-      ? "Can't reach Decepta. Is the server running?"
+      ? "Can't reach Decepta. Check your connection and try again."
       : e.message;
     errorBox.hidden = false;
   } finally {
+    clearTimeout(wakeTimer);
+    statusBox.hidden = true;
     button.disabled = false;
     button.textContent = "Check it";
   }

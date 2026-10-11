@@ -43,11 +43,20 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
+# Only these websites are allowed to call this API from a browser.
+# The first two are for local development, the last two are the live site.
+ALLOWED_ORIGINS = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://decepta-8aaa2.web.app",
+    "https://decepta-8aaa2.firebaseapp.com",
+]
+
 # CORS is added last so it wraps everything, which lets the browser
 # read our error responses (413, 429).
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5500", "http://localhost:5500"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["POST", "GET"],
     allow_headers=["Content-Type"],
 )
