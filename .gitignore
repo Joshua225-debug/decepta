@@ -16,4 +16,8 @@ __pycache__/
 # Editor and OS files
 .vscode/
 .DS_Store
-Thumbs.dbfirebase-debug.log
+Thumbs.db
+
+# Firebase local files
+.firebase/
+firebase-debug.log
