@@ -29,6 +29,18 @@ JOB_INVEST = [
     r"\bdouble your (money|investment)\b", r"\bwork from home\b[^.\n]{0,60}\b(earn|₦|\$|daily|weekly)\b",
     r"\binvest\b[^.\n]{0,40}\b(daily|weekly) (returns?|profit)\b",
 ]
+# Calm "security alert" wording that fake sign-in notices use.
+ACCOUNT_LURES = [
+    r"\bunusual (sign-?in|log-?in|activity)\b",
+    r"\bnew device sign-?in\b",
+    r"\bunrecogni[sz]ed (location|device)\b",
+    r"\bverification required\b",
+    r"\breview (your )?account activity\b",
+]
+# Scam messages are usually mass-sent, so they rarely use your name.
+GENERIC_GREETINGS = [
+    r"\bdear (valued )?(customer|user|client|member|account holder)\b",
+]
 
 # If one of these appears just before a match, the message is warning
 # the reader rather than asking them to do something.
@@ -89,7 +101,18 @@ def check_job_invest(text):
                   "Guaranteed profits and easy income offers are commonly used in job and investment scams.")
 
 
+def check_account_lure(text):
+    return _build(ACCOUNT_LURES, text, 15, "The message uses a fake security-alert style",
+                  "Scammers copy the calm wording of real security alerts to get you to click a link. Open your app or type the website yourself instead of using the link.")
+
+
+def check_generic_greeting(text):
+    return _build(GENERIC_GREETINGS, text, 10, "The message does not use your name",
+                  "Mass-sent scam messages often start with a generic greeting. Real providers usually know your name. This is only a weak signal.")
+
+
 MESSAGE_RULES = [
     check_urgency, check_credentials, check_account_threat,
     check_fake_reward, check_money_request, check_job_invest,
+    check_account_lure, check_generic_greeting,
 ]
