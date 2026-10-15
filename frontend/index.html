@@ -3,36 +3,120 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Decepta checks suspicious links and messages and tells you in plain words if they look like a scam."
+    />
+    <meta name="theme-color" content="#0f5c4d" />
     <title>Decepta: See Through Deception</title>
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <main class="container">
-      <header>
-        <h1 class="logo">DECEPTA</h1>
-        <p class="tagline">See Through Deception.</p>
-      </header>
+    <header class="site-header">
+      <div class="wrap brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path
+            d="M16 2 4 7v8c0 7.2 5 13 12 15 7-2 12-7.8 12-15V7L16 2Z"
+            fill="#0f5c4d"
+          />
+          <path
+            d="m10.5 16.5 4 4 7-8"
+            fill="none"
+            stroke="#fff"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="brand-name">Decepta</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>Got a strange message or link?</h1>
+        <p class="lead">
+          Paste it below and Decepta will tell you, in plain words, if it looks
+          like a scam.
+        </p>
+      </section>
 
       <section class="card">
-        <h2>Not sure if it's real?</h2>
-        <p class="muted">Paste a link or a message. Decepta will check it.</p>
+        <label for="input" class="label">Paste the link or message</label>
         <textarea
           id="input"
           rows="5"
           maxlength="5000"
-          placeholder="Paste a link or message here..."
+          placeholder="Example: a link someone sent you, or a text from your 'bank'..."
         ></textarea>
+
+        <div class="chips">
+          <span class="chips-label">Or try an example:</span>
+          <button
+            type="button"
+            class="chip"
+            data-example="http://secure-gtbank-login.xyz/verify"
+          >
+            Fake bank link
+          </button>
+          <button
+            type="button"
+            class="chip"
+            data-example="Congratulations! You have won ₦500,000. Send a processing fee of ₦5,000 to claim your prize."
+          >
+            Fake prize message
+          </button>
+        </div>
+
         <button id="check-btn">Check it</button>
         <p id="error" class="error" hidden></p>
       </section>
 
       <section id="result" class="card" hidden></section>
 
-      <footer class="muted small">
+      <section class="how">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <strong>Paste it</strong>
+              <p>Copy the link or message and paste it in the box.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <strong>We look for warning signs</strong>
+              <p>
+                Decepta checks the wording and the web address for tricks
+                scammers use.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <strong>You get a clear answer</strong>
+              <p>You see how risky it looks, why, and what to do next.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="privacy">
+        <strong>Your privacy:</strong> nothing you paste is saved, and nothing
+        is shared with anyone else.
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
         Decepta gives an assessment, not a guarantee. It checks the text you
         paste; it does not open links.
-      </footer>
-    </main>
+      </div>
+    </footer>
+
     <script src="js/app.js"></script>
   </body>
 </html>
