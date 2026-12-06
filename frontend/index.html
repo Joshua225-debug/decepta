@@ -5,115 +5,336 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Decepta checks suspicious links and messages and tells you in plain words if they look like a scam."
+      content="Decepta checks suspicious links and messages clue by clue and tells you in plain words if they look like a scam. Built for Nigeria."
     />
-    <meta name="theme-color" content="#0f5c4d" />
+    <meta name="theme-color" content="#09090b" />
     <title>Decepta: See Through Deception</title>
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <header class="site-header">
-      <div class="wrap brand">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <path
-            d="M16 2 4 7v8c0 7.2 5 13 12 15 7-2 12-7.8 12-15V7L16 2Z"
-            fill="#0f5c4d"
-          />
-          <path
-            d="m10.5 16.5 4 4 7-8"
-            fill="none"
-            stroke="#fff"
-            stroke-width="3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <span class="brand-name">Decepta</span>
+      <div class="wrap nav">
+        <a class="brand" href="#scan" aria-label="Decepta home">
+          <!-- Logo: a "D" split in two, the lower half slipped sideways:
+               a disguise coming apart. -->
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#4c8dff" />
+            <path
+              d="M9 8h6a8 8 0 0 1 8 8h-4a4 4 0 0 0-4-4h-2v4H9z"
+              fill="#fff"
+            />
+            <path
+              d="M11.5 16h4v4h2a4 4 0 0 0 4-4h4a8 8 0 0 1-8 8h-6z"
+              fill="#fff"
+            />
+          </svg>
+          <span class="brand-name">Decepta</span>
+          <span class="beta">Beta</span>
+        </a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="#scan" class="active">Scan</a>
+          <a href="#learn">Learn</a>
+          <a href="#about">About</a>
+        </nav>
+        <span id="api-status" class="status-pill" data-state="checking">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="api-status-text">Connecting</span>
+        </span>
       </div>
     </header>
 
-    <main class="wrap">
-      <section class="hero">
-        <h1>Got a strange message or link?</h1>
-        <p class="lead">
-          Paste it below and Decepta will tell you, in plain words, if it looks
-          like a scam.
-        </p>
-      </section>
+    <main>
+      <!-- ============ SCANNER (screen 01) ============ -->
+      <section id="scan" class="hero">
+        <div class="wrap narrow">
+          <p class="hero-pill">20 checks · explainable rule engine</p>
+          <h1>Is it real, or is it <span class="dim">a trap?</span></h1>
+          <p class="lead">
+            Paste a suspicious message or link. Get a verdict and every clue
+            behind it in seconds.
+          </p>
 
-      <section class="card">
-        <label for="input" class="label">Paste the link or message</label>
-        <textarea
-          id="input"
-          rows="5"
-          maxlength="5000"
-          placeholder="Example: a link someone sent you, or a text from your 'bank'..."
-        ></textarea>
+          <div class="panel scanner">
+            <div class="scanner-top">
+              <div class="tabs" role="tablist" aria-label="What are you checking?">
+                <button type="button" role="tab" class="tab" aria-selected="true" data-mode="message">
+                  Message
+                </button>
+                <button type="button" role="tab" class="tab" aria-selected="false" data-mode="link">
+                  Link
+                </button>
+              </div>
+              <span class="privacy-note">PRIVACY: nothing is stored</span>
+            </div>
 
-        <div class="chips">
-          <span class="chips-label">Or try an example:</span>
-          <button
-            type="button"
-            class="chip"
-            data-example="http://secure-gtbank-login.xyz/verify"
-          >
-            Fake bank link
-          </button>
-          <button
-            type="button"
-            class="chip"
-            data-example="Congratulations! You have won ₦500,000. Send a processing fee of ₦5,000 to claim your prize."
-          >
-            Fake prize message
-          </button>
+            <label for="input" id="input-label" class="sr-only">Paste the message you received</label>
+            <div class="input-box">
+              <textarea
+                id="input"
+                rows="7"
+                maxlength="5000"
+                spellcheck="false"
+                placeholder="Paste an SMS, WhatsApp message or email..."
+              ></textarea>
+              <span id="count" class="count">0 chars</span>
+            </div>
+
+            <div class="scanner-actions">
+              <div class="tool-btns">
+                <button type="button" id="paste-btn" class="btn btn-secondary">Paste</button>
+                <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+              </div>
+              <button type="button" id="check-btn" class="btn btn-primary">Analyze →</button>
+            </div>
+            <p id="status" class="status" hidden></p>
+            <p id="error" class="error" role="alert" hidden></p>
+          </div>
+
+          <p class="samples">
+            <span>Try a sample:</span>
+            <span id="examples" class="sample-links"></span>
+          </p>
+
+          <div class="features">
+            <div class="feature">
+              <strong>Lookalike detection</strong>
+              <span>Fake brand names, look-alike characters</span>
+            </div>
+            <div class="feature">
+              <strong>Link inspection</strong>
+              <span>Risky endings, hidden destinations</span>
+            </div>
+            <div class="feature">
+              <strong>Nigerian scam patterns</strong>
+              <span>Refund, fake job and loan-app scams</span>
+            </div>
+            <div class="feature">
+              <strong>Plain-English verdict</strong>
+              <span>Every score shows its clues</span>
+            </div>
+          </div>
         </div>
-
-        <button id="check-btn">Check it</button>
-        <p id="error" class="error" hidden></p>
       </section>
 
-      <section id="result" class="card" hidden></section>
+      <!-- ============ RESULT (screen 02, built by app.js) ============ -->
+      <section id="result" class="wrap result" aria-live="polite" hidden></section>
 
-      <section class="how">
-        <h2>How it works</h2>
-        <ol class="steps">
-          <li>
-            <span class="step-num">1</span>
-            <div>
-              <strong>Paste it</strong>
-              <p>Copy the link or message and paste it in the box.</p>
-            </div>
-          </li>
-          <li>
-            <span class="step-num">2</span>
-            <div>
-              <strong>We look for warning signs</strong>
-              <p>
-                Decepta checks the wording and the web address for tricks
-                scammers use.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span class="step-num">3</span>
-            <div>
-              <strong>You get a clear answer</strong>
-              <p>You see how risky it looks, why, and what to do next.</p>
-            </div>
-          </li>
-        </ol>
+      <!-- ============ FACTS STRIP: real numbers only ============ -->
+      <section class="wrap facts" aria-label="Decepta in numbers">
+        <div class="panel fact">
+          <span class="label">Link checks</span>
+          <strong class="mono">9</strong>
+          <span class="fact-sub">domain, TLD, brand, encryption...</span>
+        </div>
+        <div class="panel fact">
+          <span class="label">Message patterns</span>
+          <strong class="mono violet">11</strong>
+          <span class="fact-sub">incl. 3 Nigeria-specific</span>
+        </div>
+        <div class="panel fact">
+          <span class="label">Data stored</span>
+          <strong class="mono safe">0</strong>
+          <span class="fact-sub">checked, then thrown away</span>
+        </div>
+        <div class="panel fact">
+          <span class="label">Third parties</span>
+          <strong class="mono amber">0</strong>
+          <span class="fact-sub">your text never leaves Decepta</span>
+        </div>
       </section>
 
-      <section class="privacy">
-        <strong>Your privacy:</strong> nothing you paste is saved, and nothing
-        is shared with anyone else.
+      <!-- ============ LEARN ============ -->
+      <section id="learn" class="section">
+        <div class="wrap">
+          <p class="label accent">Scam library</p>
+          <h2>Learn the clues yourself</h2>
+          <p class="section-lead">
+            The most common scams in Nigeria, the red flags to look for, and
+            what to do. Tap a card to open it.
+          </p>
+
+          <div class="scam-grid">
+            <details class="panel scam-card">
+              <summary>
+                <span class="tag tag-mal">ALERT</span>
+                <span class="scam-title">Fake credit alert / "sent by mistake"</span>
+                <span class="scam-sub">A fake SMS says money landed, then someone begs for a refund.</span>
+              </summary>
+              <div class="scam-body">
+                <h4>Red flags</h4>
+                <ul>
+                  <li>A credit SMS arrives, then a call or message asks you to "refund" it.</li>
+                  <li>The sender is a normal phone number, not your bank's name.</li>
+                  <li>Emotional pressure: "it's my school fees", "my boss will sack me".</li>
+                </ul>
+                <h4>What to do</h4>
+                <p>Check your balance in your bank app or USSD, never the SMS. If money really arrived by mistake, tell your bank and let them reverse it.</p>
+              </div>
+            </details>
+
+            <details class="panel scam-card">
+              <summary>
+                <span class="tag tag-mal">LINK</span>
+                <span class="scam-title">Fake bank login pages</span>
+                <span class="scam-sub">A link that looks like your bank but steals your login.</span>
+              </summary>
+              <div class="scam-body">
+                <h4>Red flags</h4>
+                <ul>
+                  <li>Odd web addresses like <code class="inline">gtbank-secure-login.xyz</code>.</li>
+                  <li>"Verify your account" or "your account will be blocked" messages.</li>
+                  <li>The page asks for your PIN, OTP, or full card details.</li>
+                </ul>
+                <h4>What to do</h4>
+                <p>Don't use links in messages. Open your bank app or type the address yourself. Paste the link into Decepta to check it.</p>
+              </div>
+            </details>
+
+            <details class="panel scam-card">
+              <summary>
+                <span class="tag tag-mal">OTP</span>
+                <span class="scam-title">Fake customer care</span>
+                <span class="scam-sub">"Bank staff" call or chat and ask for your OTP or PIN.</span>
+              </summary>
+              <div class="scam-body">
+                <h4>Red flags</h4>
+                <ul>
+                  <li>Anyone asking for your OTP, PIN, CVV, BVN or password.</li>
+                  <li>"Customer care" that reached you on WhatsApp or social media.</li>
+                  <li>They already know some of your details to seem real.</li>
+                </ul>
+                <h4>What to do</h4>
+                <p>Hang up. Real bank staff will never ask for your OTP or PIN. Call the number on the back of your card.</p>
+              </div>
+            </details>
+
+            <details class="panel scam-card">
+              <summary>
+                <span class="tag tag-sus">JOB</span>
+                <span class="scam-title">Fake job offers</span>
+                <span class="scam-sub">You're "shortlisted", then asked to pay for training or a uniform.</span>
+              </summary>
+              <div class="scam-body">
+                <h4>Red flags</h4>
+                <ul>
+                  <li>Fees for training, medicals, uniforms, forms or ID cards.</li>
+                  <li>A job you never applied for, with a salary that's too good.</li>
+                  <li>Interviews only on WhatsApp or Telegram.</li>
+                </ul>
+                <h4>What to do</h4>
+                <p>Real employers don't charge you to get hired. Check the company's official website or LinkedIn before replying.</p>
+              </div>
+            </details>
+
+            <details class="panel scam-card">
+              <summary>
+                <span class="tag tag-sus">LOAN</span>
+                <span class="scam-title">Loan app harassment</span>
+                <span class="scam-sub">Threats to shame you to your contacts or post your photo.</span>
+              </summary>
+              <div class="scam-body">
+                <h4>Red flags</h4>
+                <ul>
+                  <li>The app asked to read all your contacts and photos.</li>
+                  <li>Threats to call you a "fraudster" to your family and friends.</li>
+                  <li>Huge hidden charges and very short repayment times.</li>
+                </ul>
+                <h4>What to do</h4>
+                <p>Don't give in to threats. Keep screenshots and report the app to the FCCPC (Federal Competition and Consumer Protection Commission).</p>
+              </div>
+            </details>
+
+            <details class="panel scam-card">
+              <summary>
+                <span class="tag tag-sus">PRIZE</span>
+                <span class="scam-title">Prizes and giveaways</span>
+                <span class="scam-sub">"You've won!", but you must pay a fee to collect it.</span>
+              </summary>
+              <div class="scam-body">
+                <h4>Red flags</h4>
+                <ul>
+                  <li>You won a promo you never entered.</li>
+                  <li>A "processing", "delivery" or "clearance" fee to claim it.</li>
+                  <li>Free data or airtime links shared on WhatsApp.</li>
+                </ul>
+                <h4>What to do</h4>
+                <p>If you have to pay to receive a prize, it isn't a prize. Delete the message and don't forward it.</p>
+              </div>
+            </details>
+
+            <details class="panel scam-card">
+              <summary>
+                <span class="tag tag-sus">INVEST</span>
+                <span class="scam-title">"Double your money" schemes</span>
+                <span class="scam-sub">Guaranteed daily profits, crypto or forex "managers".</span>
+              </summary>
+              <div class="scam-body">
+                <h4>Red flags</h4>
+                <ul>
+                  <li>Guaranteed or fixed returns, especially daily or weekly.</li>
+                  <li>You earn more for bringing in friends.</li>
+                  <li>Pressure to invest quickly before a "slot closes".</li>
+                </ul>
+                <h4>What to do</h4>
+                <p>No real investment guarantees profit. Check if the company is registered with the SEC Nigeria before sending money.</p>
+              </div>
+            </details>
+
+            <div class="panel report">
+              <h3>Been targeted? Act fast</h3>
+              <ul>
+                <li><strong>Lost money?</strong> Call your bank right away using the number on your card or in the app, and ask them to block the transfer.</li>
+                <li><strong>Phone or SIM scam?</strong> Report it to the NCC by dialing 622 (toll-free).</li>
+                <li><strong>Loan app harassment?</strong> Report it to the FCCPC.</li>
+                <li><strong>Fraud?</strong> Report it to the EFCC.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ABOUT ============ -->
+      <section id="about" class="section">
+        <div class="wrap">
+          <p class="label accent">How it works</p>
+          <h2>Every score shows its clues</h2>
+
+          <div class="steps">
+            <div class="panel step">
+              <span class="step-num mono">01</span>
+              <strong>You paste it</strong>
+              <p>A link, an SMS, a WhatsApp message or an email.</p>
+            </div>
+            <div class="panel step">
+              <span class="step-num mono">02</span>
+              <strong>Rules look for clues</strong>
+              <p>Each clue, like pressure, a fee request, an OTP request or a look-alike domain, adds a set number of points.</p>
+            </div>
+            <div class="panel step">
+              <span class="step-num mono">03</span>
+              <strong>You get a verdict</strong>
+              <p>The points add up to a 0–100 score and a risk level, with every reason and what to do next.</p>
+            </div>
+          </div>
+
+          <div class="info-grid">
+            <div class="panel info">
+              <h3>Your privacy</h3>
+              <p>Nothing you paste is saved or shared with anyone. Your text is checked and then thrown away. Decepta never opens the links you paste.</p>
+            </div>
+            <div class="panel info">
+              <h3>Honest limits</h3>
+              <p>Decepta gives an assessment, not a guarantee. Real messages can look scary, and clever scams can look calm. When money or your account is involved, always confirm through an official channel.</p>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap">
-        Decepta gives an assessment, not a guarantee. It checks the text you
-        paste; it does not open links.
+      <div class="wrap footer-inner">
+        <span>Decepta: See Through Deception.</span>
+        <span class="mono">An assessment, not a guarantee.</span>
       </div>
     </footer>
 

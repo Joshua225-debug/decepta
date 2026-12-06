@@ -33,6 +33,7 @@ def analyze_message(raw_text: str) -> AnalyzeResponse:
                 title=f"Link: {f.title}",
                 why_it_matters=f.why_it_matters,
                 technical_detail=f"{url} | {f.technical_detail}",
+                matched_phrases=[url],
             ))
 
     message_points = sum(f.points for f in findings)

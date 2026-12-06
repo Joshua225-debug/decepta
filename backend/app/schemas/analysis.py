@@ -11,6 +11,9 @@ class Finding(BaseModel):
     title: str              # plain language, shown to everyday users
     why_it_matters: str     # shown under "Why did Decepta say this?"
     technical_detail: str   # shown in the expandable technical section
+    # Exact pieces of the user's text that triggered this finding.
+    # The frontend highlights these. Empty for findings with nothing to point at.
+    matched_phrases: list[str] = []
 
 
 class AnalyzeResponse(BaseModel):

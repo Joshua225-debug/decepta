@@ -42,6 +42,29 @@ GENERIC_GREETINGS = [
     r"\bdear (valued )?(customer|user|client|member|account holder)\b",
 ]
 
+# --- Nigeria-specific scam patterns ---
+
+# Fake credit alert + "I sent money to your account by mistake, please refund".
+# The SMS alert is fake; the "refund" is real money leaving your account.
+MISTAKEN_TRANSFER = [
+    r"\b(sent|transferred|paid|credited)\b[^.\n]{0,50}\bby mistake\b",
+    r"\b(wrong|mistaken|erroneous) (transfer|credit|account|number)\b",
+    r"\b(refund|reverse|send back|return)\b[^.\n]{0,20}\b(the|my) (money|funds?|transfer)\b",
+]
+# Fake job offers that charge you to get the job.
+JOB_FEES = [
+    r"\b(pay|payment|fee|charge)\b[^.\n]{0,40}\b(training|uniform|medicals?|screening|application form|accreditation|id card)\b",
+    r"\b(training|uniform|medical|screening|application form|accreditation)\b[^.\n]{0,25}\b(fee|payment|charge)\b",
+    r"\byou have been shortlisted\b",
+]
+# Illegal loan-app harassment: threats to shame you to your contacts.
+LOAN_SHAMING = [
+    # (?!...) = "not followed by": skips "we will never/not share..."
+    r"\b(we will|we'll|will be)\b(?![^.\n]{0,15}\b(never|not)\b)[^.\n]{0,15}\b(send|sent|share|shared|post|posted|broadcast|message)\b[^.\n]{0,40}\b(contacts|family|friends|social media)\b",
+    r"\b(fraudster|thief|ritualist|debtor)\b[^.\n]{0,60}\b(contacts|family|friends|social media)\b",
+    r"\b(loan|debt)\b[^.\n]{0,40}\b(overdue|defaulted)\b[^.\n]{0,60}\b(contacts|family|friends|police|arrest)\b",
+]
+
 # If one of these appears just before a match, the message is warning
 # the reader rather than asking them to do something.
 NEGATIONS = re.compile(
@@ -68,6 +91,7 @@ def _build(patterns, text, points, title, why):
         return Finding(
             points=points, title=title, why_it_matters=why,
             technical_detail="Matched phrases: " + "; ".join(hits[:3]),
+            matched_phrases=hits,
         )
 
 
@@ -111,8 +135,24 @@ def check_generic_greeting(text):
                   "Mass-sent scam messages often start with a generic greeting. Real providers usually know your name. This is only a weak signal.")
 
 
+def check_mistaken_transfer(text):
+    return _build(MISTAKEN_TRANSFER, text, 25, "The message claims money was sent to you by mistake",
+                  "A common Nigerian scam: a fake credit alert SMS, then a request to 'refund' it. Check your real balance in your bank app, never trust the SMS alone.")
+
+
+def check_job_fees(text):
+    return _build(JOB_FEES, text, 30, "The message asks you to pay to get a job",
+                  "Genuine employers do not charge for training, uniforms, medicals or forms. Paying to get hired is a classic fake-job scam.")
+
+
+def check_loan_shaming(text):
+    return _build(LOAN_SHAMING, text, 20, "The message threatens to shame you to your contacts",
+                  "Illegal loan apps threaten to message your contacts or post your photo. This is harassment; you can report it to the FCCPC.")
+
+
 MESSAGE_RULES = [
     check_urgency, check_credentials, check_account_threat,
     check_fake_reward, check_money_request, check_job_invest,
     check_account_lure, check_generic_greeting,
+    check_mistaken_transfer, check_job_fees, check_loan_shaming,
 ]
