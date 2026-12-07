@@ -819,6 +819,19 @@ textarea:focus {
   border: 1px solid rgba(255, 181, 71, 0.4);
 }
 
+.w-low {
+  color: var(--muted);
+  background: rgba(154, 154, 166, 0.08);
+  border: 1px solid rgba(154, 154, 166, 0.35);
+}
+
+/* A clue that lowers the score (e.g. every link is official) */
+.w-offset {
+  color: var(--safe);
+  background: rgba(61, 214, 140, 0.08);
+  border: 1px solid rgba(61, 214, 140, 0.4);
+}
+
 .w-link {
   color: var(--blue);
   background: rgba(76, 141, 255, 0.08);

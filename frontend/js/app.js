@@ -214,28 +214,41 @@ async function pingServer() {
 
 // ---------- Clue helpers ----------
 
-// Which part of the input a clue is about. Shown on each clue row and
-// used by the filter buttons.
+// Which part of the input a clue is about (content, sender, links or
+// context). The backend sends it; the fallback covers older responses.
 function categoryOf(finding) {
-  if (mode === "link" || finding.title.startsWith("Link: ")) return "LINKS";
-  if (finding.title.includes("does not use your name")) return "SENDER";
-  return "CONTENT";
+  if (finding.category) return finding.category.toUpperCase();
+  return mode === "link" || finding.title.startsWith("Link: ") ? "LINKS" : "CONTENT";
 }
 
-// Big clues (25+ points) are high risk, smaller ones medium.
-// Link clues inside a message carry 0 points because the link's
-// score is counted once, through the worst link.
+function severityName(finding) {
+  return finding.severity || (finding.points >= 25 ? "high" : finding.points > 0 ? "medium" : "info");
+}
+
+// Colour of the weight badge follows the clue's severity.
 function weightClass(finding) {
-  if (finding.points === 0) return "w-link";
-  return finding.points >= 25 ? "w-high" : "w-mid";
+  if (finding.points < 0) return "w-offset";
+  return { high: "w-high", medium: "w-mid", low: "w-low" }[severityName(finding)] || "w-link";
 }
 
+// Link clues inside a message show "link": their points are counted once,
+// through the worst link's score. Negative points reduce the score.
 function weightText(finding) {
-  return finding.points > 0 ? "+" + finding.points : "link";
+  if (finding.points > 0) return "+" + finding.points;
+  if (finding.points < 0) return "−" + Math.abs(finding.points);
+  if (finding.severity === "info") return "info";
+  return finding.category === "links" || finding.title.startsWith("Link: ") ? "link" : "info";
 }
 
+// Information-only clues (like "we can't see this link") aren't warnings.
+function isWarning(finding) {
+  if (finding.severity === "info") return false;
+  return finding.points > 0 || (finding.points === 0 && categoryOf(finding) === "LINKS");
+}
+
+// Highlight colour: high-severity evidence violet, the rest amber.
 function severityOf(finding) {
-  return finding.points === 0 || finding.points >= 25 ? "high" : "mid";
+  return severityName(finding) === "high" ? "high" : "mid";
 }
 
 // ---------- Highlighting suspicious words ----------
@@ -339,7 +352,7 @@ function buildVerdict(data) {
 
   const top = el("div", "verdict-top");
   const words = el("div");
-  const clues = data.findings.length;
+  const clues = data.findings.filter(isWarning).length;
   words.append(
     el("p", "verdict-level", data.risk_level),
     el("p", "verdict-sub", clues === 0 ? "No clues found" : clues + " clue" + (clues === 1 ? "" : "s") + " found"),
@@ -401,7 +414,8 @@ function buildClues(findings) {
     row.style.animationDelay = i * 40 + "ms";
 
     const head = el("div", "clue-head");
-    head.append(el("span", "clue-title", f.title.replace(/^Link: /, "")), el("span", "clue-cat", row.dataset.category));
+    const label = severityName(f) === "info" ? row.dataset.category : severityName(f).toUpperCase() + " · " + row.dataset.category;
+    head.append(el("span", "clue-title", f.title.replace(/^Link: /, "")), el("span", "clue-cat", label));
 
     const body = el("div");
     body.append(head, el("p", "clue-why", f.why_it_matters));
@@ -488,9 +502,10 @@ function shareText(data) {
     "Decepta scam check: " + data.risk_level + " (" + data.risk_score + "/100)",
     data.summary,
   ];
-  if (data.findings.length > 0) {
+  const warnings = data.findings.filter(isWarning);
+  if (warnings.length > 0) {
     lines.push("", "Clues:");
-    for (const f of data.findings.slice(0, 5)) lines.push("- " + f.title.replace(/^Link: /, ""));
+    for (const f of warnings.slice(0, 5)) lines.push("- " + f.title.replace(/^Link: /, ""));
   }
   lines.push("", "Advice: " + data.recommended_action, "", "Check suspicious messages free: " + SITE_URL);
   return lines.join("\n");
