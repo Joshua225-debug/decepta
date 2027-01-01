@@ -3,29 +3,102 @@
 **See Through Deception.**
 
 Decepta helps ordinary people answer one question: _"Is this real?"_
-Paste a suspicious link or message and Decepta explains, in plain language,
-what looks wrong and what to do next.
+Paste a suspicious link, SMS, WhatsApp message or email, and Decepta explains,
+in plain language, what looks wrong and what to do next.
 
-## What it does today
+**Live:** https://decepta-8aaa2.web.app
 
-- **Check a link**: analyzes the structure of a URL using 9 rules
-  (HTTPS, IP address hosts, "@" tricks, brand impersonation, look-alike
-  characters, suspicious endings, and more).
-- **Check a message**: finds scam language (urgency, requests for OTP/PIN,
-  fake prizes, fee requests, unrealistic earnings) and analyzes any links inside.
-- **Explains every result**: each finding says what we found and why it matters.
-- **Technical details** are available but hidden by default.
+![A Decepta result showing the risk score and the clues it found](docs/screenshot.png)
 
-## What it does NOT do (yet)
+## Why
 
-- It does not open or visit links. It analyzes the text only.
-- No threat-intelligence lookups, domain-age checks, or machine learning yet.
-- No email, screenshot, or phone-number analysis.
-- It is an assessment tool, not a guarantee. A "Low risk" result does not mean safe.
+Phishing and scam messages (fake bank alerts, "verify your BVN", fake jobs
+that ask for fees, loan-app threats) reach millions of people in Nigeria
+every day. Most scam checkers give a bare "safe / unsafe" answer. Decepta
+shows its reasoning, so people learn to spot the tricks themselves.
+
+## What it does
+
+- **Checks links**: 14 structural checks, including IP-address hosts, "@"
+  tricks, brand impersonation, look-alike domains (`paypa1.com`, `rnicrosoft`),
+  punycode, URL shorteners, redirect parameters and login pages on free hosting.
+- **Checks messages**: 16 scam patterns, such as urgency, requests for
+  OTP/PIN/passwords, threats of account loss, fake prizes, unusual payment
+  requests, and Nigeria-specific scams (BVN/NIN requests, "mistaken transfer",
+  job fees, loan-app shaming).
+- **Checks the sender** of pasted emails: look-alike sender domains, a display
+  name that doesn't match the domain, organisations writing from free email,
+  and a Reply-To that differs from the sender.
+- **Reads the context**: single weak signals stay low, and dangerous
+  combinations score higher (for example "asks for your password AND gives a
+  link to type it in"). It also catches link text that shows one website but
+  goes to another.
+- **Explains every result**: each clue has a severity, a plain-English
+  explanation, and the exact words in the message highlighted.
+- **Learn section**: short guides to common Nigerian scams and where to
+  report them.
+
+## How it works
+
+A rule-based, explainable engine. Each clue adds points, and the total
+(0–100) maps to a level:
+
+| Score | Level |
+|---|---|
+| 0–14 | Low risk |
+| 15–34 | Caution |
+| 35–59 | Suspicious |
+| 60–100 | High risk |
+
+I chose rules over machine learning on purpose: every score can be traced
+back to the exact clues behind it.
+
+## Accuracy (measured, not guessed)
+
+The engine is tested against a labelled set of real-style scam and genuine
+messages, plus a **held-out set** written after the rules were finished, to
+check that it works on messages it was not tuned on.
+
+| Test set | Cases | Precision | Recall |
+|---|---|---|---|
+| Main set | 53 | 1.00 | 0.93 |
+| Held-out set | 15 | 0.88 | 1.00 |
+
+Reproduce it yourself:
+
+```powershell
+python -m backend.tests.detection_metrics
+python -m backend.tests.detection_holdout
+```
+
+The misses are documented as known limitations in the test files, not hidden.
+
+## Security and privacy
+
+Decepta is a security tool, so it was built to be safe itself:
+
+- **Nothing is stored.** There is no database, and no text is sent to third parties.
+  See [docs/privacy.md](docs/privacy.md).
+- **Links are never opened.** They are only read as text.
+- **XSS protection**: results are rendered with `textContent` only, never `innerHTML`.
+- **Strict Content Security Policy** and security headers on the website
+  (no inline scripts, no framing, no referrer).
+- **API hardening**: a CORS allow-list, a 40 KB request limit, input length
+  limits, and a rate limit of 20 checks per minute per visitor.
+- **A rate-limit bypass I found and fixed**: the API runs behind Cloudflare
+  and Render's router, so the visitor's address arrives in the
+  `X-Forwarded-For` header. Trusting the first entry let anyone dodge the
+  limit by faking a new address on every request. I proved this on the live
+  server, then fixed it by reading the entry added by the trusted proxies
+  ([backend/app/client_ip.py](backend/app/client_ip.py)). Regression tests
+  stop it from coming back.
+- **No visitor IPs in the server logs.**
 
 ## Tech stack
 
-Python, FastAPI, Pydantic, pytest, plain HTML/CSS/JavaScript.
+- **Backend:** Python, FastAPI, Pydantic, slowapi, hosted on Render
+- **Frontend:** plain HTML, CSS and JavaScript (no framework), hosted on Firebase Hosting
+- **Tests:** pytest, 122 tests
 
 ## Run it locally
 
@@ -55,19 +128,30 @@ python -m pytest backend/tests -v
 
 ## Project structure
 
-- `backend/app/analyzers/`: URL and message detection rules
+- `backend/app/analyzers/`: link, message, sender and context rules, and the email parser
+- `backend/app/client_ip.py`: safe visitor-address detection for rate limiting
 - `backend/app/schemas/`: request and response models
-- `backend/tests/`: pytest suite (27 tests)
+- `backend/tests/`: the pytest suite and the labelled detection test sets
 - `frontend/`: the web interface
-- `docs/`: notes and privacy information
+- `docs/`: privacy information and notes
 
-## Known limitations
+## Honest limits
 
-- Rules are keyword and pattern based, so they can be evaded with rewording or misspellings.
-- Some genuine messages may be flagged, and some scams will be missed.
-- Scores and thresholds are starting estimates, not yet validated on a large dataset.
+Decepta gives an **assessment, not a guarantee**. A "Low risk" result does not mean safe.
+
+- The rules are pattern based, so scammers who reword carefully can evade them.
+- Some genuine messages are flagged (for example a real CBN notice that mentions BVN).
+- It cannot follow redirect chains or check whether a domain is new.
+- It does not check email authentication (SPF/DKIM/DMARC).
+- The list of known brands is small (no OPay, Moniepoint or DHL yet).
 
 ## Roadmap
 
-Threat intelligence, machine learning, email and screenshot analysis,
-Nigeria-focused scam patterns, browser extension.
+- Raw email header analysis (SPF/DKIM/DMARC)
+- More Nigerian brands and banks
+- An optional AI second opinion, opt-in and disclosed in the privacy notice first
+- A browser extension
+
+## Author
+
+Built by Joshua Abiamowei as a cybersecurity portfolio project.
