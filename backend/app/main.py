@@ -9,7 +9,7 @@ from slowapi.errors import RateLimitExceeded
 
 from backend.app.analyzers.message_analyzer import analyze_message
 from backend.app.analyzers.url_analyzer import analyze_url
-from backend.app.client_ip import client_ip, forwarded_chain, trusted_hops
+from backend.app.client_ip import client_ip
 from backend.app.schemas.analysis import (
     AnalyzeRequest,
     AnalyzeResponse,
@@ -75,21 +75,6 @@ app.add_middleware(
 @app.get("/")
 def root():
     return {"name": "Decepta", "tagline": "See Through Deception."}
-
-
-# TEMPORARY (Dec 2026): shows the CALLER how their own request reached the
-# app, so we can confirm how many proxies Render adds. It only echoes the
-# caller's own headers back to them; nothing is stored or logged.
-# Remove this once TRUSTED_PROXY_HOPS is confirmed.
-@app.get("/debug/client-ip")
-@limiter.limit("5/minute")
-def debug_client_ip(request: Request):
-    return {
-        "x_forwarded_for": forwarded_chain(request),
-        "trusted_hops": trusted_hops(),
-        "rate_limit_key": client_ip(request),
-        "on_render": bool(os.environ.get("RENDER")),
-    }
 
 
 # slowapi needs the first parameter to be named `request`,

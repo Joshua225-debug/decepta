@@ -1,8 +1,17 @@
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
+from backend.app.client_ip import client_ip
 from backend.app.main import app
 
 client = TestClient(app)
+
+
+def key_for(forwarded: str) -> str:
+    """The rate-limit key for a request carrying this X-Forwarded-For."""
+    scope = {"type": "http", "headers": [(b"x-forwarded-for", forwarded.encode())],
+             "client": ("127.0.0.1", 50000)}
+    return client_ip(Request(scope))
 
 
 def test_security_headers_are_present():
@@ -20,15 +29,12 @@ def test_client_ip_uses_the_proxy_added_address(monkeypatch):
     # Behind one proxy: the LAST entry is what Render added. The first
     # entry is whatever the visitor typed and must be ignored.
     monkeypatch.setenv("TRUSTED_PROXY_HOPS", "1")
-    response = client.get("/debug/client-ip", headers={"X-Forwarded-For": "203.0.113.88, 198.51.100.7"})
-    assert response.json()["rate_limit_key"] == "198.51.100.7"
+    assert key_for("203.0.113.88, 198.51.100.7") == "198.51.100.7"
 
 
 def test_client_ip_two_hops(monkeypatch):
     monkeypatch.setenv("TRUSTED_PROXY_HOPS", "2")
-    response = client.get("/debug/client-ip",
-                          headers={"X-Forwarded-For": "203.0.113.88, 198.51.100.8, 10.0.0.1"})
-    assert response.json()["rate_limit_key"] == "198.51.100.8"
+    assert key_for("203.0.113.88, 198.51.100.8, 10.0.0.1") == "198.51.100.8"
 
 
 def test_render_default_skips_cloudflare_and_render_router(monkeypatch):
@@ -37,15 +43,12 @@ def test_render_default_skips_cloudflare_and_render_router(monkeypatch):
     # which changes per request, so nobody was really limited.
     monkeypatch.delenv("TRUSTED_PROXY_HOPS", raising=False)
     monkeypatch.setenv("RENDER", "true")
-    response = client.get("/debug/client-ip", headers={
-        "X-Forwarded-For": "203.0.113.99, 197.211.58.208, 172.70.162.91, 10.193.135.184"})
-    assert response.json()["rate_limit_key"] == "197.211.58.208"
+    assert key_for("203.0.113.99, 197.211.58.208, 172.70.162.91, 10.193.135.184") == "197.211.58.208"
 
 
 def test_garbage_forwarded_value_shares_one_bucket(monkeypatch):
     monkeypatch.setenv("TRUSTED_PROXY_HOPS", "1")
-    response = client.get("/debug/client-ip", headers={"X-Forwarded-For": "not-an-ip"})
-    assert response.json()["rate_limit_key"] == "invalid"
+    assert key_for("not-an-ip") == "invalid"
 
 
 def test_faked_addresses_cannot_dodge_the_rate_limit(monkeypatch):
