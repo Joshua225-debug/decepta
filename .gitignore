@@ -21,3 +21,5 @@ Thumbs.db
 # Firebase local files
 .firebase/
 firebase-debug.log
+# Vercel local files
+.vercel/

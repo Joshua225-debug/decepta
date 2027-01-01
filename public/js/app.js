@@ -4,15 +4,21 @@
 
 // ---------- Settings ----------
 
-// Use the local backend when the page is opened from this computer,
-// and the live Render backend everywhere else (Firebase, your phone, etc.).
+// Which backend to use:
+// - opened from this computer: the local backend
+// - on Vercel: the API on the same site, under /api
+// - anywhere else (Firebase): the live Render backend
 const IS_LOCAL =
   location.hostname === "127.0.0.1" || location.hostname === "localhost";
+const ON_VERCEL = location.hostname.endsWith(".vercel.app");
 const API = IS_LOCAL
   ? "http://127.0.0.1:8000"
-  : "https://decepta-api.onrender.com";
+  : ON_VERCEL
+    ? "/api"
+    : "https://decepta-api.onrender.com";
 
-const SITE_URL = "https://decepta-8aaa2.web.app";
+// The link put in shared results: the site the person is using.
+const SITE_URL = IS_LOCAL ? "https://decepta-8aaa2.web.app" : location.origin;
 
 // If the server hasn't answered after this long, explain that it is waking up
 // (Render's free tier sleeps when idle and can take up to a minute to wake).

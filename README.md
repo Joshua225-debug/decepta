@@ -96,9 +96,9 @@ Decepta is a security tool, so it was built to be safe itself:
 
 ## Tech stack
 
-- **Backend:** Python, FastAPI, Pydantic, slowapi, hosted on Render
-- **Frontend:** plain HTML, CSS and JavaScript (no framework), hosted on Firebase Hosting
-- **Tests:** pytest, 122 tests
+- **Backend:** Python, FastAPI, Pydantic, slowapi, hosted on Render and Vercel
+- **Frontend:** plain HTML, CSS and JavaScript (no framework), hosted on Firebase Hosting and Vercel
+- **Tests:** pytest, 129 tests
 
 ## Run it locally
 
@@ -114,7 +114,7 @@ uvicorn backend.app.main:app --reload
 In a second terminal:
 
 ```powershell
-cd frontend
+cd public
 python -m http.server 5500
 ```
 
@@ -132,7 +132,8 @@ python -m pytest backend/tests -v
 - `backend/app/client_ip.py`: safe visitor-address detection for rate limiting
 - `backend/app/schemas/`: request and response models
 - `backend/tests/`: the pytest suite and the labelled detection test sets
-- `frontend/`: the web interface
+- `public/`: the web interface (served by Firebase and Vercel)
+- `index.py`, `vercel.json`, `backend/app/vercel_app.py`: the Vercel setup (API under `/api`)
 - `docs/`: privacy information and notes
 
 ## Honest limits
