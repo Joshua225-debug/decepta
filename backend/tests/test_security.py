@@ -31,6 +31,17 @@ def test_client_ip_two_hops(monkeypatch):
     assert response.json()["rate_limit_key"] == "198.51.100.8"
 
 
+def test_render_default_skips_cloudflare_and_render_router(monkeypatch):
+    # Regression for Jan 2027: the live chain is visitor, Cloudflare, Render
+    # router. Trusting only 1 hop keyed the limit on Render's internal address,
+    # which changes per request, so nobody was really limited.
+    monkeypatch.delenv("TRUSTED_PROXY_HOPS", raising=False)
+    monkeypatch.setenv("RENDER", "true")
+    response = client.get("/debug/client-ip", headers={
+        "X-Forwarded-For": "203.0.113.99, 197.211.58.208, 172.70.162.91, 10.193.135.184"})
+    assert response.json()["rate_limit_key"] == "197.211.58.208"
+
+
 def test_garbage_forwarded_value_shares_one_bucket(monkeypatch):
     monkeypatch.setenv("TRUSTED_PROXY_HOPS", "1")
     response = client.get("/debug/client-ip", headers={"X-Forwarded-For": "not-an-ip"})

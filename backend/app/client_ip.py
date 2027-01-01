@@ -1,12 +1,12 @@
 """Find the visitor's real IP address for rate limiting, safely.
 
-On Render, requests pass through Render's proxy before reaching us. Each
+On Render, requests pass through Cloudflare and Render's router before reaching us. Each
 proxy ADDS the address it saw to the END of the X-Forwarded-For header:
 
-    X-Forwarded-For: <anything the visitor typed>, <added by Render's proxy>
+    X-Forwarded-For: <anything the visitor typed>, <added by the proxies>
 
 A visitor can put any fake address at the START of that list, but only
-Render's proxy writes the END. So we count back from the end by the
+the proxies write the END. So we count back from the end by the
 number of proxies we trust (TRUSTED_PROXY_HOPS). Reading the START (what
 `--forwarded-allow-ips="*"` does) would let anyone dodge the rate limit
 by sending a new fake address with every request.
@@ -23,10 +23,16 @@ from starlette.requests import Request
 def trusted_hops() -> int:
     """How many proxies sit in front of the app.
 
-    Default: 1 on Render (which sets RENDER=true), 0 everywhere else, so
+    Default: 3 on Render (which sets RENDER=true), 0 everywhere else, so
     local development uses the real connection address.
+
+    Measured on the live server (Jan 2027): a request reaches us as
+        X-Forwarded-For: <visitor>, <Cloudflare edge>, <Render internal router>
+    so the visitor's real address is the 3rd entry from the end.
+    Override with the TRUSTED_PROXY_HOPS environment variable if Render
+    ever changes its setup.
     """
-    default = "1" if os.environ.get("RENDER") else "0"
+    default = "3" if os.environ.get("RENDER") else "0"
     try:
         return max(0, int(os.environ.get("TRUSTED_PROXY_HOPS", default)))
     except ValueError:
